@@ -19,6 +19,29 @@ data class GitNotification(
     val url: String?
 )
 
+data class StarredRelease(
+    val repository: String,
+    val title: String,
+    val tagName: String,
+    val publishedAt: Long,
+    val url: String,
+    val isNew: Boolean
+)
+
+/** Repositories without releases are skipped; [seenAt] is the publish time of the newest release already shown. */
+internal fun GitHubStarredConnection.toReleases(seenAt: Long): List<StarredRelease> = nodes.mapNotNull { repository ->
+    val release = repository.latestRelease ?: return@mapNotNull null
+    val publishedAt = parseTimestamp(release.publishedAt)
+    StarredRelease(
+        repository = repository.nameWithOwner,
+        title = release.name?.takeIf { it.isNotBlank() } ?: release.tagName,
+        tagName = release.tagName,
+        publishedAt = publishedAt,
+        url = release.url,
+        isNew = publishedAt > seenAt
+    )
+}
+
 internal fun GitHubNotificationDto.toNotification() = GitNotification(
     id = id,
     provider = GitProvider.GITHUB,

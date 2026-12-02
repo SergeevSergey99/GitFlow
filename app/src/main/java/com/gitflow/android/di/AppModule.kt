@@ -40,7 +40,7 @@ val appModule = module {
     viewModel { AuthViewModel(get(), get()) }
     viewModel { RemoteRepositoriesViewModel(get()) }
     viewModel { MainViewModel(androidApplication(), get(), get(), get(), get()) }
-    viewModel { NotificationsViewModel(get()) }
+    viewModel { NotificationsViewModel(get(), get()) }
     viewModel { RepositoryListViewModel(androidApplication(), get(), get()) }
     viewModel { SettingsViewModel(androidApplication(), get(), get()) }
 

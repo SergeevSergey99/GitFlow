@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -27,6 +28,7 @@ import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material3.Badge
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -58,6 +60,7 @@ import com.gitflow.android.data.models.GitProvider
 import com.gitflow.android.data.notifications.GitNotification
 import com.gitflow.android.data.notifications.NotificationKind
 import com.gitflow.android.data.notifications.NotificationReason
+import com.gitflow.android.data.notifications.StarredRelease
 import com.gitflow.android.ui.auth.providerDisplayName
 import com.gitflow.android.ui.auth.providerIconColor
 import com.gitflow.android.ui.util.timeAgo
@@ -70,6 +73,8 @@ fun NotificationsScreen(
     viewModel: NotificationsViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsState()
+    val filter by viewModel.filter.collectAsState()
+    val releasesState by viewModel.releases.collectAsState()
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     val groups = remember(state.notifications) { state.notifications.groupBy { it.provider to it.repository } }
@@ -84,7 +89,7 @@ fun NotificationsScreen(
 
     Box(modifier = Modifier.fillMaxSize()) {
         PullToRefreshBox(
-            isRefreshing = state.isLoading,
+            isRefreshing = if (filter == NotificationsFilter.RELEASES) releasesState.isLoading else state.isLoading,
             onRefresh = viewModel::refresh,
             modifier = Modifier.fillMaxSize()
         ) {
@@ -96,16 +101,25 @@ fun NotificationsScreen(
                 item {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilterChip(
-                            selected = !state.showRead,
-                            onClick = { viewModel.setShowRead(false) },
+                            selected = filter == NotificationsFilter.UNREAD,
+                            onClick = { viewModel.selectFilter(NotificationsFilter.UNREAD) },
                             label = { Text(stringResource(R.string.notifications_filter_unread)) }
                         )
                         FilterChip(
-                            selected = state.showRead,
-                            onClick = { viewModel.setShowRead(true) },
+                            selected = filter == NotificationsFilter.ALL,
+                            onClick = { viewModel.selectFilter(NotificationsFilter.ALL) },
                             label = { Text(stringResource(R.string.notifications_filter_all)) }
                         )
+                        FilterChip(
+                            selected = filter == NotificationsFilter.RELEASES,
+                            onClick = { viewModel.selectFilter(NotificationsFilter.RELEASES) },
+                            label = { Text(stringResource(R.string.notifications_filter_releases)) }
+                        )
                     }
+                }
+                if (filter == NotificationsFilter.RELEASES) {
+                    starredReleases(releasesState, onOpenAccounts) { url -> openInBrowser(context, url) }
+                    return@LazyColumn
                 }
                 items(state.problems.entries.toList(), key = { "problem:${it.key}" }) { (provider, reason) ->
                     AccountProblemCard(provider = provider, reason = reason, onOpenAccounts = onOpenAccounts)
@@ -147,6 +161,73 @@ fun NotificationsScreen(
             hostState = snackbarHostState,
             modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp)
         )
+    }
+}
+
+private fun LazyListScope.starredReleases(
+    releasesState: StarredReleasesState,
+    onOpenAccounts: () -> Unit,
+    onOpen: (String) -> Unit
+) {
+    releasesState.error?.let { error ->
+        item(key = "releases-error") {
+            AccountProblemCard(provider = GitProvider.GITHUB, reason = error, onOpenAccounts = onOpenAccounts)
+        }
+    }
+    when {
+        !releasesState.isGitHubConnected -> item(key = "releases-no-account") {
+            EmptyMessage(text = stringResource(R.string.notifications_releases_no_github), onOpenAccounts = onOpenAccounts)
+        }
+        releasesState.releases.isEmpty() && !releasesState.isLoading && releasesState.error == null -> item(key = "releases-empty") {
+            EmptyMessage(text = stringResource(R.string.notifications_releases_empty))
+        }
+    }
+    items(releasesState.releases, key = { "release:${it.repository}" }) { release ->
+        ReleaseRow(release = release, onOpen = { onOpen(release.url) })
+    }
+}
+
+@Composable
+private fun ReleaseRow(release: StarredRelease, onOpen: () -> Unit) {
+    val accent = if (release.isNew) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+    Surface(
+        onClick = onOpen,
+        shape = RoundedCornerShape(10.dp),
+        tonalElevation = if (release.isNew) 2.dp else 0.dp,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Default.NewReleases, contentDescription = null, tint = accent, modifier = Modifier.size(20.dp))
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = release.repository,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = release.title,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = if (release.isNew) FontWeight.SemiBold else FontWeight.Normal,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                val details = listOfNotNull(
+                    release.tagName.takeIf { it != release.title },
+                    release.publishedAt.takeIf { it > 0 }?.let { timeAgo(it) }
+                )
+                if (details.isNotEmpty()) {
+                    Text(
+                        text = details.joinToString(" · "),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            if (release.isNew) {
+                Badge { Text(stringResource(R.string.notifications_release_new)) }
+            }
+        }
     }
 }
 

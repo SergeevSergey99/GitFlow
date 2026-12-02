@@ -709,6 +709,10 @@
     <string name="notifications_tab">Notifications</string>
     <string name="notifications_filter_unread">Unread</string>
     <string name="notifications_filter_all">All</string>
+    <string name="notifications_filter_releases">Releases</string>
+    <string name="notifications_releases_no_github">Sign in to GitHub to see releases of your starred repositories</string>
+    <string name="notifications_releases_empty">Your starred repositories have no releases</string>
+    <string name="notifications_release_new">New</string>
     <string name="notifications_no_accounts">Sign in to GitHub, GitLab or Gitea to see notifications</string>
     <string name="notifications_open_accounts">Accounts</string>
     <string name="notifications_empty">No new notifications</string>

@@ -99,6 +99,32 @@ class NotificationMappingTest {
     }
 
     @Test
+    fun starredReleases_skipRepositoriesWithoutReleasesAndMarkNewerThanTheLastViewing() {
+        val response = gson.fromJson(
+            """
+            {"data":{"viewer":{"starredRepositories":{
+              "pageInfo":{"hasNextPage":false,"endCursor":"abc"},
+              "nodes":[
+                {"nameWithOwner":"jetbrains/kotlin","latestRelease":{"name":"Kotlin 2.4.0","tagName":"v2.4.0",
+                  "publishedAt":"2026-11-30T10:00:00Z","url":"https://github.com/jetbrains/kotlin/releases/tag/v2.4.0"}},
+                {"nameWithOwner":"owner/no-releases","latestRelease":null},
+                {"nameWithOwner":"owner/old","latestRelease":{"name":"","tagName":"1.0",
+                  "publishedAt":"2026-01-01T00:00:00Z","url":"https://github.com/owner/old/releases/tag/1.0"}}
+              ]}}}}
+            """,
+            GitHubStarredResponse::class.java
+        )
+
+        val releases = response.data!!.viewer.starredRepositories.toReleases(seenAt = 1_790_000_000_000L)
+
+        assertEquals(listOf("jetbrains/kotlin", "owner/old"), releases.map { it.repository })
+        assertEquals("Kotlin 2.4.0", releases[0].title)
+        assertTrue(releases[0].isNew)
+        assertEquals("1.0", releases[1].title)
+        assertFalse(releases[1].isNew)
+    }
+
+    @Test
     fun giteaPull_usesTheGivenWebUrl() {
         val dto = gson.fromJson(
             """

@@ -1,6 +1,7 @@
 package com.gitflow.android.data.notifications
 
 import retrofit2.Response
+import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.Headers
@@ -51,6 +52,24 @@ data class GiteaNotificationSubject(val title: String, val html_url: String?, va
 
 data class GiteaNotificationRepository(val full_name: String, val html_url: String?)
 
+data class GraphQlRequest(val query: String, val variables: Map<String, String?>)
+
+data class GitHubStarredResponse(val data: GitHubStarredData?, val errors: List<GraphQlError>?)
+
+data class GraphQlError(val message: String)
+
+data class GitHubStarredData(val viewer: GitHubStarredViewer)
+
+data class GitHubStarredViewer(val starredRepositories: GitHubStarredConnection)
+
+data class GitHubStarredConnection(val pageInfo: GraphQlPageInfo, val nodes: List<GitHubStarredRepository>)
+
+data class GraphQlPageInfo(val hasNextPage: Boolean, val endCursor: String?)
+
+data class GitHubStarredRepository(val nameWithOwner: String, val latestRelease: GitHubLatestRelease?)
+
+data class GitHubLatestRelease(val name: String?, val tagName: String, val publishedAt: String?, val url: String)
+
 /** Full URLs everywhere: GitLab and Gitea live on the user's own instance. */
 interface NotificationsApi {
 
@@ -97,6 +116,13 @@ interface NotificationsApi {
         @Url url: String,
         @Header("Authorization") authorization: String
     ): Response<Unit>
+
+    @POST
+    suspend fun queryGitHubStarred(
+        @Url url: String,
+        @Header("Authorization") authorization: String,
+        @Body request: GraphQlRequest
+    ): Response<GitHubStarredResponse>
 
     companion object {
         const val PAGE_SIZE = 50

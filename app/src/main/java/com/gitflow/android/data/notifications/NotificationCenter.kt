@@ -99,6 +99,33 @@ class NotificationCenter(
         }
     }
 
+    fun isGitHubConnected(): Boolean = authManager.isLoggedIn(GitProvider.GITHUB)
+
+    /** Latest release of every starred GitHub repository, newest first; newer than [seenAt] counts as new. */
+    suspend fun loadStarredReleases(seenAt: Long): List<StarredRelease> {
+        val releases = mutableListOf<StarredRelease>()
+        var cursor: String? = null
+        repeat(STARRED_PAGE_LIMIT) {
+            val response = api.queryGitHubStarred(
+                "$GITHUB_API/graphql",
+                "Bearer ${token(GitProvider.GITHUB)}",
+                GraphQlRequest(STARRED_RELEASES_QUERY, mapOf("cursor" to cursor))
+            )
+            val body = response.body()
+            val connection = body?.data?.viewer?.starredRepositories
+            if (!response.isSuccessful || connection == null) {
+                throw IllegalStateException(
+                    body?.errors?.firstOrNull()?.message
+                        ?: context.getString(R.string.notifications_error_load, "GitHub", response.code())
+                )
+            }
+            releases += connection.toReleases(seenAt)
+            if (!connection.pageInfo.hasNextPage) return releases.sortedByDescending { it.publishedAt }
+            cursor = connection.pageInfo.endCursor
+        }
+        return releases.sortedByDescending { it.publishedAt }
+    }
+
     fun consumeMessage() {
         _state.update { it.copy(message = null) }
     }
@@ -184,5 +211,17 @@ class NotificationCenter(
         val SUPPORTED_PROVIDERS = listOf(GitProvider.GITHUB, GitProvider.GITLAB, GitProvider.GITEA)
         private const val GITHUB_API = "https://api.github.com"
         private const val GITLAB_DEFAULT = "https://gitlab.com"
+        /** 100 repositories per page; beyond 500 stars the oldest ones are left out to keep the request quick. */
+        private const val STARRED_PAGE_LIMIT = 5
+        private val STARRED_RELEASES_QUERY = """
+            query(${'$'}cursor: String) {
+              viewer {
+                starredRepositories(first: 100, after: ${'$'}cursor, orderBy: {field: STARRED_AT, direction: DESC}) {
+                  pageInfo { hasNextPage endCursor }
+                  nodes { nameWithOwner latestRelease { name tagName publishedAt url } }
+                }
+              }
+            }
+        """.trimIndent()
     }
 }

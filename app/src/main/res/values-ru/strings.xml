@@ -709,6 +709,10 @@
     <string name="notifications_tab">Уведомления</string>
     <string name="notifications_filter_unread">Непрочитанные</string>
     <string name="notifications_filter_all">Все</string>
+    <string name="notifications_filter_releases">Релизы</string>
+    <string name="notifications_releases_no_github">Войдите в GitHub, чтобы видеть релизы отмеченных звёздочкой репозиториев</string>
+    <string name="notifications_releases_empty">У отмеченных звёздочкой репозиториев нет релизов</string>
+    <string name="notifications_release_new">Новый</string>
     <string name="notifications_no_accounts">Войдите в GitHub, GitLab или Gitea, чтобы видеть уведомления</string>
     <string name="notifications_open_accounts">Аккаунты</string>
     <string name="notifications_empty">Новых уведомлений нет</string>

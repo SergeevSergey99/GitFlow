@@ -201,6 +201,12 @@ class AppSettingsManager(context: Context) {
         preferences.edit().putString(KEY_RECENT_CLONE_PARENTS, updated.joinToString("\n")).apply()
     }
 
+    fun getStarredReleasesSeenAt(): Long = preferences.getLong(KEY_STARRED_RELEASES_SEEN_AT, 0L)
+
+    fun setStarredReleasesSeenAt(timestamp: Long) {
+        preferences.edit().putLong(KEY_STARRED_RELEASES_SEEN_AT, timestamp).apply()
+    }
+
     fun isCloneNotificationPromptShown(): Boolean = preferences.getBoolean(KEY_CLONE_NOTIFICATION_PROMPT_SHOWN, false)
 
     fun setCloneNotificationPromptShown() {
@@ -253,6 +259,7 @@ class AppSettingsManager(context: Context) {
         private const val KEY_RECENT_CLONE_PARENTS = "recent_clone_parents"
         private const val MAX_RECENT_CLONE_PARENTS = 5
         private const val KEY_CLONE_NOTIFICATION_PROMPT_SHOWN = "clone_notification_prompt_shown"
+        private const val KEY_STARRED_RELEASES_SEEN_AT = "starred_releases_seen_at"
         private const val KEY_GRAPH_PRESET = "graph_preset"
         private const val KEY_COLOR_THEME = "color_theme"
         private const val KEY_DARK_MODE = "dark_mode"
