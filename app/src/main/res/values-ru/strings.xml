@@ -706,4 +706,30 @@
 
     <string name="settings_author_not_set">Автор не задан</string>
     <string name="auth_sign_in_button">Войти</string>
+    <string name="notifications_tab">Уведомления</string>
+    <string name="notifications_filter_unread">Непрочитанные</string>
+    <string name="notifications_filter_all">Все</string>
+    <string name="notifications_no_accounts">Войдите в GitHub, GitLab или Gitea, чтобы видеть уведомления</string>
+    <string name="notifications_open_accounts">Аккаунты</string>
+    <string name="notifications_empty">Новых уведомлений нет</string>
+    <string name="notifications_empty_all">Уведомлений нет</string>
+    <string name="notifications_mark_read">Отметить прочитанным</string>
+    <string name="notifications_mark_read_failed">Не удалось отметить уведомление прочитанным</string>
+    <string name="notifications_error_session_expired">сессия %1$s истекла — войдите заново</string>
+    <string name="notifications_error_gitlab_scope">войдите в GitLab заново — для уведомлений нужно право api</string>
+    <string name="notifications_error_gitea_scope">токену нужно право read:notification, а чтобы отмечать прочитанным — write:notification</string>
+    <string name="notifications_error_github_token">этот токен не даёт доступа к уведомлениям — войдите через GitHub</string>
+    <string name="notifications_error_load">не удалось загрузить уведомления %1$s (код %2$d)</string>
+    <string name="notifications_reason_assigned">Назначено вам</string>
+    <string name="notifications_reason_mentioned">Упоминание</string>
+    <string name="notifications_reason_review_requested">Просят ревью</string>
+    <string name="notifications_reason_ci">Сборка CI</string>
+    <string name="notifications_reason_authored">Вы автор</string>
+    <string name="notifications_reason_commented">Комментарий</string>
+    <string name="notifications_reason_subscribed">Подписка</string>
+    <string name="notifications_kind_issue">Задача</string>
+    <string name="notifications_kind_pull_request">Pull request</string>
+    <string name="notifications_kind_commit">Коммит</string>
+    <string name="notifications_kind_release">Релиз</string>
+    <string name="notifications_kind_other">Уведомление</string>
 </resources>

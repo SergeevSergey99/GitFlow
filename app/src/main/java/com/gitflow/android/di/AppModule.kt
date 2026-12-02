@@ -2,6 +2,8 @@ package com.gitflow.android.di
 
 import com.gitflow.android.data.auth.AuthManager
 import com.gitflow.android.data.models.Commit
+import com.gitflow.android.data.notifications.NotificationCenter
+import com.gitflow.android.ui.notifications.NotificationsViewModel
 import com.gitflow.android.data.models.Repository
 import com.gitflow.android.data.repository.GitRepository
 import com.gitflow.android.data.repository.IGitRepository
@@ -32,11 +34,13 @@ val appModule = module {
     single { AppSettingsManager(androidContext()) }
     single<IGitRepository> { GitRepository(androidContext(), get(), get()) }
     single { RepositorySession(get(), get(), CoroutineScope(SupervisorJob() + Dispatchers.Default)) }
+    single { NotificationCenter(androidContext(), get(), CoroutineScope(SupervisorJob() + Dispatchers.Default)) }
 
     // ViewModels — static dependencies
     viewModel { AuthViewModel(get(), get()) }
     viewModel { RemoteRepositoriesViewModel(get()) }
-    viewModel { MainViewModel(androidApplication(), get(), get(), get()) }
+    viewModel { MainViewModel(androidApplication(), get(), get(), get(), get()) }
+    viewModel { NotificationsViewModel(get()) }
     viewModel { RepositoryListViewModel(androidApplication(), get(), get()) }
     viewModel { SettingsViewModel(androidApplication(), get(), get()) }
 

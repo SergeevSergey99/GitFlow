@@ -14,6 +14,7 @@
 - [ ] **Теги в меню коммита** при ошибке чтения выглядят как «тегов нет».
 - [x] **Неиспользуемое удалено** _(2026-11-15)_: `gitResultOf`, `androidx.documentfile`, `FormUrlEncodedConverterFactory`, `GitHubOAuthResponse`.
 - [ ] **Google Play:** для `MANAGE_EXTERNAL_STORAGE` нужна декларация «доступ ко всем файлам».
+- [ ] **Уведомления, этап 2:** фоновая проверка через WorkManager (не чаще раза в 15 минут, с учётом `X-Poll-Interval` GitHub) и системные уведомления о новых. Этап 1 (вкладка, GitHub/GitLab/Gitea) — 2026-12-02.
 - [ ] **`GraphViewModel`/`ChangesViewModel`** живут по одному на каждый открытый репозиторий в хранилище главного экрана.
 - [ ] **`AuthViewModel` и `RemoteRepositoriesViewModel`** — россыпь `StateFlow` вместо одного `UiState` (см. P1.5).
 

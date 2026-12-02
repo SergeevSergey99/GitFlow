@@ -27,6 +27,7 @@ import com.gitflow.android.ui.config.GraphConfig
 import com.gitflow.android.ui.components.CloneProgressOverlay
 import com.gitflow.android.ui.components.dialogs.BranchManagementDialog
 import com.gitflow.android.ui.components.dialogs.ConfirmActionDialog
+import com.gitflow.android.ui.notifications.NotificationsScreen
 import com.gitflow.android.ui.screens.main.ChangesScreen
 import com.gitflow.android.ui.screens.main.RepositoryListScreen
 import com.gitflow.android.ui.screens.main.SettingsScreen
@@ -45,6 +46,7 @@ fun MainScreen(navController: NavController) {
     val isRestoringSession by viewModel.isRestoringSession.collectAsState()
     val repositories by viewModel.repositoriesFlow.collectAsState(initial = emptyList())
     val isRefreshing by viewModel.isRefreshing.collectAsState()
+    val unreadNotifications by viewModel.unreadNotifications.collectAsState()
 
     var showBranchDialog by remember { mutableStateOf(false) }
 
@@ -199,6 +201,18 @@ fun MainScreen(navController: NavController) {
                     onClick = { viewModel.selectTab(MainTab.CHANGES) }
                 )
                 NavigationBarItem(
+                    icon = {
+                        BadgedBox(badge = {
+                            if (unreadNotifications > 0) Badge { Text(if (unreadNotifications > 99) "99+" else unreadNotifications.toString()) }
+                        }) {
+                            Icon(Icons.Default.Notifications, contentDescription = stringResource(R.string.notifications_tab))
+                        }
+                    },
+                    label = { Text(stringResource(R.string.notifications_tab)) },
+                    selected = selectedTab == MainTab.NOTIFICATIONS,
+                    onClick = { viewModel.selectTab(MainTab.NOTIFICATIONS) }
+                )
+                NavigationBarItem(
                     icon = { Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.main_screen_tab_settings)) },
                     label = { Text(stringResource(R.string.main_screen_tab_settings)) },
                     selected = selectedTab == MainTab.SETTINGS,
@@ -235,6 +249,9 @@ fun MainScreen(navController: NavController) {
                 MainTab.CHANGES -> ChangesScreen(
                     repository = selectedRepository,
                     onGoToSettings = { viewModel.selectTab(MainTab.SETTINGS) }
+                )
+                MainTab.NOTIFICATIONS -> NotificationsScreen(
+                    onOpenAccounts = { navController.navigate("auth") }
                 )
                 MainTab.SETTINGS -> SettingsScreen(
                     selectedGraphPreset = selectedGraphPreset,

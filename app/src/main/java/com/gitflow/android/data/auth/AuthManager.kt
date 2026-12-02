@@ -171,7 +171,7 @@ class AuthManager(private val context: Context) {
         buildRetrofit("https://dev.azure.com/").create(AzureDevOpsIdentityApi::class.java)
     }
 
-    private fun buildRetrofit(baseUrl: String): Retrofit {
+    internal fun buildRetrofit(baseUrl: String): Retrofit {
         val client = okhttp3.OkHttpClient.Builder()
             .connectTimeout(30, java.util.concurrent.TimeUnit.SECONDS)
             .readTimeout(30, java.util.concurrent.TimeUnit.SECONDS)
@@ -209,7 +209,7 @@ class AuthManager(private val context: Context) {
 
         val url = when (provider) {
             GitProvider.GITLAB -> {
-                val scope = URLEncoder.encode("read_user read_repository write_repository", "UTF-8")
+                val scope = URLEncoder.encode("read_user read_repository write_repository api", "UTF-8")
                 "$GITLAB_AUTH_URL?client_id=${OAuthConfig.gitlabClientId}" +
                     "&redirect_uri=$redirectEncoded&scope=$scope&response_type=code" +
                     "&code_challenge=$challengeEncoded&code_challenge_method=S256" +

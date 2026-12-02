@@ -62,7 +62,7 @@ github.client.id=Ov23liXXXXXXXXXXXXXX
    - **Name:** GitFlow Android
    - **Redirect URI:** `gitflow://oauth/callback`
    - **Confidential:** снимите галочку — приложение публичное, токен выдаётся по PKCE без секрета
-   - **Scopes:** отметьте `read_user`, `read_repository`, `write_repository`
+   - **Scopes:** отметьте `read_user`, `read_repository`, `write_repository` и `api` (`api` — для вкладки «Уведомления»: чтение To-Do и отметка выполненным)
 3. Нажмите **Save application**
 4. Скопируйте **Application ID**. Secret не нужен
 
@@ -116,7 +116,7 @@ bitbucket.client.secret=XXXXXXXXXXXXXXXXXXXXXXXXXXXXxxxx
 **Gitea/Forgejo:**
 - URL экземпляра: `https://gitea.example.com`
 - Имя пользователя: логин аккаунта
-- PAT: создаётся в **User Settings → Applications → Generate Token** на вашем экземпляре
+- PAT: создаётся в **User Settings → Applications → Generate Token** на вашем экземпляре; для вкладки «Уведомления» токену нужны права `read:notification` и `write:notification`
 
 **Azure DevOps:**
 - URL организации: `https://dev.azure.com/myorg`

@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.gitflow.android.data.models.RepoOperationState
 import com.gitflow.android.data.models.Repository
+import com.gitflow.android.data.notifications.NotificationCenter
 import com.gitflow.android.data.repository.IGitRepository
 import com.gitflow.android.data.repository.RepositorySession
 import com.gitflow.android.data.repository.RepositorySnapshot
@@ -13,16 +14,20 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-enum class MainTab { REPOSITORIES, GRAPH, CHANGES, SETTINGS }
+enum class MainTab { REPOSITORIES, GRAPH, CHANGES, NOTIFICATIONS, SETTINGS }
 
 class MainViewModel(
     application: Application,
     private val gitRepository: IGitRepository,
     private val settingsManager: AppSettingsManager,
-    private val session: RepositorySession
+    private val session: RepositorySession,
+    notificationCenter: NotificationCenter
 ) : AndroidViewModel(application) {
 
     val repositoriesFlow: Flow<List<Repository>> = gitRepository.getRepositoriesFlow()
@@ -40,10 +45,15 @@ class MainViewModel(
     val selectedColorTheme: StateFlow<String> = settingsManager.colorThemeFlow
     val selectedDarkMode: StateFlow<String> = settingsManager.darkModeFlow
 
+    val unreadNotifications: StateFlow<Int> = notificationCenter.state
+        .map { it.unreadCount }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, 0)
+
     private val _isRefreshing = MutableStateFlow(false)
     val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
 
     init {
+        notificationCenter.refresh()
         // The selection can vanish on its own (repository deleted, folder gone); the
         // repo-specific tabs have nothing to show then.
         viewModelScope.launch {
